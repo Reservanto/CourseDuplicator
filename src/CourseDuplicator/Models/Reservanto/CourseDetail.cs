@@ -35,6 +35,10 @@ public class CourseDetail
     [JsonPropertyName("PriceWithVat")]
     public decimal? PriceWithVat { get; set; }
 
+    /// <summary>
+    /// Pozor: Course/Get vrací začátek první BUDOUCÍ lekce (FirstFutureLectionStart), na rozdíl
+    /// od Course/GetList (první lekce kurzu). Začátek kurzu se proto bere z <see cref="Appointments"/>.
+    /// </summary>
     [JsonPropertyName("StartDate")]
     [JsonConverter(typeof(UnixTimeStampConverter))]
     public DateTimeOffset StartDate { get; set; }

@@ -185,7 +185,10 @@ public class IndexModel : PageModel
                     bookingServiceName = d.BookingServiceName,
                     capacity = d.Capacity,
                     priceWithVat = d.PriceWithVat,
-                    startDate = d.StartDate.ToUnixTimeSeconds(),
+                    // Course/Get vrací jako StartDate první BUDOUCÍ lekci, ne první lekci kurzu -
+                    // u běžícího kurzu by se od ní špatně počítal offset konce registrace (spec 6.4, 7.5).
+                    startDate = (d.Appointments.Count > 0 ? d.Appointments.Min(a => a.StartDate) : d.StartDate)
+                        .ToUnixTimeSeconds(),
                     endDate = d.EndDate.ToUnixTimeSeconds(),
                     registrationEnd = d.RegistrationEnd.ToUnixTimeSeconds(),
                     isOverlapping = overlappingIds.Contains(d.Id),

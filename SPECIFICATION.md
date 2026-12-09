@@ -124,6 +124,7 @@ V `appsettings.json` (nebo přes user-secrets pro produkci):
 
 **CourseApiModel** (z `Course/Get`):
 - Vše z `SimpleCourseApiModel` + `Appointments[]` (jednotlivé lekce) + `RegistrationEnd`
+- **Pozor:** `StartDate` z `Course/Get` je začátek první **budoucí** lekce (u běžícího kurzu tedy např. 6. lekce), na rozdíl od `Course/GetList`, kde je to první lekce kurzu. Začátek kurzu se proto počítá z `Appointments[]` (7.5).
 - Nemá `SingleLectionBookingEnabled` ani `SingleLectionBookingFrom` - tyto se z původního kurzu nedají načíst.
 
 **AppointmentClassApiModel** (lekce kurzu):
@@ -389,7 +390,7 @@ Závisí na volbě v sekci E:
 puvodniOffset = puvodni_StartDate_kurzu - puvodni_RegistrationEnd_kurzu  (v ms / sekundách)
 nove_RegistrationEnd = nove_StartDate_kurzu - puvodniOffset
 ```
-kde `nove_StartDate_kurzu` = minimum z `nove_datum_lekce` všech ne-vyloučených lekcí kurzu.
+kde `nove_StartDate_kurzu` = minimum z `nove_datum_lekce` všech ne-vyloučených lekcí kurzu a `puvodni_StartDate_kurzu` = začátek první lekce původního kurzu (minimum z `Appointments[].StartDate`, ne `StartDate` z `Course/Get` - viz 4.1). Offset tak nezávisí na dni, kdy se duplikace spouští.
 
 **Začátek první lekce:**
 ```
@@ -543,6 +544,7 @@ Pro každý kurz z filtrovaného seznamu se musí zavolat `Course/Get`, protože
 Strategie:
 - Volání paralelně s omezením na **max 5 souběžně** (`SemaphoreSlim`).
 - Pro PoC jedno HTTP volání backendu, které čeká na vše a vrátí kompletní seznam (frontend ukazuje generic spinner s odhadem „Načítám 50 kurzů..."). Server-Sent Events / streaming řešit ve fázi 2, pokud bude potřeba.
+- Backend vrací jako `startDate` kurzu začátek nejdřívější lekce z `Appointments[]` (fallback na `StartDate`, pokud kurz nemá lekce). `StartDate` z `Course/Get` je první budoucí lekce (4.1) a u běžících kurzů by zkreslil offset konce registrace (6.4) i zobrazený rozsah dat v sekcích B a D.
 
 ### 7.6 Mapování `Course/Get` → `Course/Create` (provádí backend pro každý kurz)
 
